@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machine Learning Regression Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Boxicons for Icons -->
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class='bx bx-brain icon'></i>
+                <h2>ML Analyzer</h2>
+            </div>
+            <ul class="nav-links">
+                <li class="active"><a href="#upload-section"><i class='bx bx-upload'></i> Upload Data</a></li>
+                <li><a href="#configure-section"><i class='bx bx-cog'></i> Configure Model</a></li>
+                <li><a href="#results-section"><i class='bx bx-bar-chart-alt-2'></i> Results</a></li>
+                <li><a href="#predict-section"><i class='bx bx-bulb'></i> Predict</a></li>
+            </ul>
+            <div class="theme-toggle-container">
+                <i class='bx bx-sun'></i>
+                <label class="switch">
+                    <input type="checkbox" id="theme-toggle" checked>
+                    <span class="slider round"></span>
+                </label>
+                <i class='bx bx-moon'></i>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="hero-text">
+                    <h1>Regression Analysis Dashboard</h1>
+                    <p>Upload your dataset, train a model, and get instant insights.</p>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <!-- Upload Section -->
+                <section id="upload-section" class="glass-panel slide-up">
+                    <div class="section-header">
+                        <h3><i class='bx bx-cloud-upload'></i> Dataset Upload</h3>
+                    </div>
+                    <div class="upload-area" id="drop-zone">
+                        <i class='bx bx-file-blank' style="font-size: 3rem; margin-bottom: 10px; color: var(--primary-color);"></i>
+                        <p>Drag & Drop your CSV file here or <span class="highlight">browse</span></p>
+                        <input type="file" id="file-input" accept=".csv" hidden>
+                    </div>
+                    <div id="dataset-info" class="hidden slide-up mt-20">
+                        <h4>Dataset Summary</h4>
+                        <div class="info-grid">
+                            <div class="info-card">
+                                <span>Rows</span>
+                                <h2 id="info-rows">-</h2>
+                            </div>
+                            <div class="info-card">
+                                <span>Columns</span>
+                                <h2 id="info-cols">-</h2>
+                            </div>
+                            <div class="info-card">
+                                <span>Missing Vals</span>
+                                <h2 id="info-missing">-</h2>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Configuration Section -->
+                <section id="configure-section" class="glass-panel hidden slide-up mt-20">
+                    <div class="section-header">
+                        <h3><i class='bx bx-slider-alt'></i> Configure Model</h3>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Select Regression Type</label>
+                        <div class="radio-group">
+                            <label class="radio-card">
+                                <input type="radio" name="regression_type" value="linear" checked>
+                                <div class="card-content">
+                                    <i class='bx bx-line-chart'></i>
+                                    <span>Linear</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="regression_type" value="multiple">
+                                <div class="card-content">
+                                    <i class='bx bx-scatter-chart'></i>
+                                    <span>Multiple Linear</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Target Variable (Y)</label>
+                        <select id="target-select" class="custom-select">
+                            <option value="">Select Target...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="feature-linear-group">
+                        <label>Independent Variable (X)</label>
+                        <select id="feature-single-select" class="custom-select">
+                            <option value="">Select Feature...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group hidden" id="feature-multiple-group">
+                        <label>Independent Variables (X)</label>
+                        <div id="multi-features-container" class="multi-select-container">
+                            <!-- Checkboxes populated via JS -->
+                        </div>
+                    </div>
+
+                    <button id="train-btn" class="primary-btn"><i class='bx bx-cog bx-spin-hover'></i> Train Model</button>
+                    <div id="train-loader" class="loader hidden"></div>
+                </section>
+
+                <!-- Results Section -->
+                <section id="results-section" class="hidden slide-up mt-20">
+                    <div class="dashboard-grid">
+                        <!-- Metrics Card -->
+                        <div class="glass-panel dashboard-item">
+                            <h3><i class='bx bx-tachometer'></i> Evaluation Metrics</h3>
+                            <div class="metrics-grid">
+                                <div class="metric-box"><span>R² Score</span><h4 id="metric-r2">-</h4></div>
+                                <div class="metric-box"><span>MSE</span><h4 id="metric-mse">-</h4></div>
+                                <div class="metric-box"><span>RMSE</span><h4 id="metric-rmse">-</h4></div>
+                                <div class="metric-box"><span>MAE</span><h4 id="metric-mae">-</h4></div>
+                                <div class="metric-box"><span>Adj R²</span><h4 id="metric-adj-r2">-</h4></div>
+                                <div class="metric-box highlight-box"><span>Accuracy</span><h4 id="metric-accuracy">-</h4></div>
+                            </div>
+                        </div>
+
+                        <!-- Model Summary Card -->
+                        <div class="glass-panel dashboard-item">
+                            <h3><i class='bx bx-detail'></i> Model Summary</h3>
+                            <div class="summary-details">
+                                <p><strong>Equation:</strong> <span id="model-equation">-</span></p>
+                                <p><strong>Intercept:</strong> <span id="model-intercept">-</span></p>
+                                
+                                <div class="stats-mini-grid mt-10">
+                                    <div>Total: <span id="stat-total">-</span></div>
+                                    <div>Train: <span id="stat-train">-</span></div>
+                                    <div>Test: <span id="stat-test">-</span></div>
+                                    <div>Features: <span id="stat-features">-</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visualizations -->
+                    <div class="glass-panel mt-20">
+                        <div class="section-header flex-between">
+                            <h3><i class='bx bx-image'></i> Visualizations</h3>
+                            <button id="download-plots" class="secondary-btn btn-sm"><i class='bx bx-download'></i> Download All</button>
+                        </div>
+                        <div class="plots-grid" id="plots-container">
+                            <!-- Plot images injected here via JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Predict Section -->
+                <section id="predict-section" class="glass-panel hidden slide-up mt-20">
+                    <div class="section-header">
+                        <h3><i class='bx bx-bulb'></i> Make a Prediction</h3>
+                    </div>
+                    <div id="predict-inputs" class="predict-grid">
+                        <!-- Inputs injected here via JS -->
+                    </div>
+                    <div class="predict-action mt-20">
+                        <button id="predict-btn" class="primary-btn"><i class='bx bx-calculator'></i> Predict</button>
+                    </div>
+                    <div id="prediction-result" class="prediction-card hidden mt-20">
+                        <span>Predicted Output:</span>
+                        <h2 id="pred-value"></h2>
+                    </div>
+                </section>
+                
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
